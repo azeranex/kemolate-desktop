@@ -70,13 +70,21 @@ function overlap (a: PageBox, b: PageBox): number {
   return w > 0 && h > 0 ? w * h : 0
 }
 
-/** Whether a block takes part: translated dialogue or caption, shown, with a room and no frame of its own. */
-const banded = (block: Block) =>
-  !block.hidden && !block.letter && Boolean(block.room) && Boolean(block.translation.trim())
+/**
+ * Whether a block shares its balloon out: translated dialogue or caption, shown,
+ * with a room. A line with a frame of its own (`letter`) still counts — it keeps
+ * its share, and only its band is not handed out (see `bandsFor`).
+ */
+const sharing = (block: Block) =>
+  !block.hidden && Boolean(block.room) && Boolean(block.translation.trim())
   && (block.type === 'bubble' || block.type === 'caption')
 
-/** A band, and which group of lines shares its balloon — the first member's id. */
-export type Band = PageBox & { group: string }
+/**
+ * A band, and which group of lines shares its balloon — the first member's id.
+ * `framed`: the line has a frame of its own, so the band is not handed out — it
+ * is kept for the group, whose lines are set at one size (see `bandsFor`).
+ */
+export type Band = PageBox & { group: string, framed?: true }
 
 /**
  * Rooms overlapping, each kept where it is and cut back from the other along the
@@ -133,7 +141,7 @@ function trimmed (rooms: PageBox[]): PageBox[] {
  * balloon the first column goes at.
  */
 export function bandsFor (blocks: readonly Block[], direction: 'ltr' | 'rtl' = 'rtl'): Map<string, Band> {
-  const taking = blocks.filter(banded)
+  const taking = blocks.filter(sharing)
   const group = taking.map((_, index) => index)
   const root = (index: number): number => (group[index] === index ? index : (group[index] = root(group[index]!)))
 
@@ -234,6 +242,20 @@ export function bandsFor (blocks: readonly Block[], direction: 'ltr' | 'rtl' = '
     }
   }
 
+  /*
+   * A line somebody framed by hand stays in its balloon's group: it keeps its
+   * share, so the lines beside it keep theirs, and it is set at the group's one
+   * size — only its band is not handed out (`bandOf`), since it is set in its
+   * frame. It used to leave the group (2026-12-18): the line left beside it
+   * became a group of one and fell back to the whole shared room, and the moved
+   * line was fitted alone, 33 px among lines of 23 — moving a line changed sizes.
+   */
+  for (const block of taking) {
+    const band = bands.get(block.id)
+
+    if (block.letter && band) bands.set(block.id, { ...band, framed: true })
+  }
+
   return bands
 }
 
@@ -250,6 +272,8 @@ export function bandOf (block: Pick<Block, 'id'>): PageBox | undefined {
   // Read, so whatever asks depends on the bands.
   const _seen = version.value
   const band = current.get(block.id)
+
+  if (band?.framed) return undefined
 
   // The box alone: a band is handed on as a frame, and a frame carries nothing else.
   return band && { x: band.x, y: band.y, w: band.w, h: band.h }
@@ -271,7 +295,7 @@ export function layBands (blocks: readonly Block[], direction: 'ltr' | 'rtl' = '
     const was = current.get(block.id)
     const now = next.get(block.id)
 
-    if (now && (!was || was.x !== now.x || was.y !== now.y || was.w !== now.w || was.h !== now.h || was.group !== now.group)) {
+    if (now && (!was || was.x !== now.x || was.y !== now.y || was.w !== now.w || was.h !== now.h || was.group !== now.group || was.framed !== now.framed)) {
       current.set(block.id, now)
       moved = true
     } else if (!now && was) {

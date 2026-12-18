@@ -232,14 +232,19 @@ YEAH, IT / IS.". A letterer breaks by hand, and so can you:
 One balloon often holds two or three separate utterances: a shout and then a
 mutter, or one accusation set as staggered groups of columns. The reading makes
 each its own block. Kemolate notices when their rooms overlap and shares the
-balloon out on its own, as a band each, top to bottom in reading order. Where it
-cannot tell, `review_lettering` flags **collides** (`collidesWith` names the
+balloon out on its own, the way the originals sit: bands down the balloon
+where they were stacked, columns across it where they stood side by side, in
+reading order. **Leave that alone** — do not set frames on lines Kemolate has
+already shared out, and never turn side-by-side lines into stacked bands. Where
+it cannot tell, `review_lettering` flags **collides** (`collidesWith` names the
 other line). Handle it this way:
 
-- **Separate lines, a band each — the default.** Leave them as blocks. If
-  Kemolate has not banded them, give each a `frame` of its own part of the
-  balloon with `set_lettering_style` (`frames`, all in one call): stacked, in
-  reading order, not overlapping. Its answer measures them again (`fit`).
+- **Separate lines, a part each — the default.** Leave them as blocks. Only
+  where they still collide, give each a `frame` of its own part of the balloon
+  with `set_lettering_style` (`frames`, all in one call), laid out as the
+  originals were — stacked if they were stacked, side by side (the first
+  rightmost on a right-to-left page) if they stood side by side — in reading
+  order, not overlapping. Its answer measures them again (`fit`).
 - **One balloon, one block — only when the user asks.** Joining merges blocks,
   their translations and their lettering, and users often want the pieces kept,
   so it is their decision, never yours: suggest it where the groups read as one

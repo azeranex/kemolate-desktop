@@ -145,12 +145,30 @@ describe('lines sharing a balloon', () => {
     expect(a.w).toBeCloseTo(b.w, 10)
   })
 
-  it('leaves out a line with a frame of its own, one not translated, and a sound effect', () => {
-    const framed = block('Quiet.', room(0.195, 0.701, 0.061, 0.155), { letter: { x: 1, y: 1, w: 5, h: 5 } })
+  it('leaves out a line not translated and a sound effect', () => {
+    const lone = block('Quiet.', room(0.195, 0.701, 0.061, 0.155))
     const unread = block('', room(0.137, 0.728, 0.080, 0.222))
     const sfx = block('BAM', room(0.15, 0.72, 0.08, 0.2), { type: 'sfx' })
 
-    expect(bandsFor([framed, unread, sfx]).size).toBe(0)
+    expect(bandsFor([lone, unread, sfx]).size).toBe(0)
+  })
+
+  /*
+   * One of a balloon's lines given a frame by hand (dragged, or set by an agent):
+   * the other used to become a group of one, lose its band, and fall back to the
+   * whole shared room — moving one line grew the other across it (2026-12-18).
+   */
+  it('keeps the other lines in their share when one is framed by hand', () => {
+    const whole = { ...room(0.8273, 1.1070, 0.1266, 0.0984), shared: true }
+    const first = block('It feels...', { ...whole }, box(0.8719, 1.0758, 0.0376, 0.1563))
+    const second = block('like something...', { ...whole }, box(0.8042, 1.1131, 0.0687, 0.1193))
+    const before = bandsFor([first, second], 'rtl').get(second.id)!
+    const moved = { ...first, letter: { x: 1, y: 1, w: 5, h: 5 } }
+    const after = bandsFor([moved, second], 'rtl')
+
+    expect(after.get(second.id)).toEqual(before)
+    // Still one of the balloon's lines, to be set at its one size — but in its own frame.
+    expect(after.get(moved.id)).toMatchObject({ group: before.group, framed: true })
   })
 })
 

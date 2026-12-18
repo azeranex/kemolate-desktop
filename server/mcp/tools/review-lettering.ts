@@ -114,7 +114,7 @@ export default defineMcpTool({
     // Lines that break badly are re-broken by hand: a newline in the translation is a break Kemolate keeps.
     // Lines lettered over each other: usually several utterances in one balloon, each in a room cut round its own original.
     const overlapping = lines.some((line) => line.flags.includes('collides'))
-      ? ' Lines flagged `collides` are lettered over another (`collidesWith`) — usually several utterances in one balloon: give each a `frame` of its own band of the balloon (`set_lettering_style`, `frames` for all of them in one call). Joining them into one block (`join_blocks`) is the user\'s decision — ask, never do it unasked. `get_guide`, "Several lines in one balloon".'
+      ? ' Lines flagged `collides` are lettered over another (`collidesWith`) — usually several utterances in one balloon: give each a `frame` of its own part of the balloon, laid out as the originals sit — stacked or side by side (`set_lettering_style`, `frames` for all of them in one call). Joining them into one block (`join_blocks`) is the user\'s decision — ask, never do it unasked. `get_guide`, "Several lines in one balloon".'
       : ''
 
     const rebreak = lines.some((line) => line.flags.some((flag) => BREAKS.has(flag)))

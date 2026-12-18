@@ -690,9 +690,13 @@ ran into its neighbour ("MOMENTARE PLOTTING", "TAKE QUIET.") and one voice came 
   sync's signature, `sameRoom`). The largest upright rectangle, never the oval. A shared room
   covers its members by design, so the crowding rule skips them. Existing chapters get it from
   Detect › Measure balloons.
-- **Frames, derived** (`app/utils/sharedBalloons.ts`): a group with a shared room is set as
-  stacked bands of it in reading order (each as tall as its share of the words, a 20% floor, a 4%
-  gap, 2% in from the room's edges). A group whose balloon could not be measured whole keeps each
+- **Frames, derived** (`app/utils/sharedBalloons.ts`): a group with a shared room is shared out
+  in reading order (each its share of the words, a 20% floor, a 4% gap, 2% in from the room's
+  edges) — as bands down it where the originals were stacked, as columns across it where they
+  stood side by side, the first rightmost on a right-to-left page (2026-11-26). A line framed by
+  hand keeps its share; only its band is dropped (2026-12-18: it used to leave the group, and the
+  line beside it fell back to the whole room — moving one line grew the other). The skill tells an
+  agent to leave a shared-out balloon alone and never to restack side-by-side lines as bands. A group whose balloon could not be measured whole keeps each
   line in its own room, cut back from the others along the narrower overlap (`trimmed`). Bands of
   the rectangle round separate rooms were the first try, and the reader marked what was wrong:
   words on the speed lines in a notched corner, off a slanted bottom edge, "Why...!?" jammed into a
